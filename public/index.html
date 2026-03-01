@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Imposter</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app" id="app">
+      <section class="card entry-card" id="entry-card">
+        <h1><i class="bi bi-incognito"></i> Imposter</h1>
+        <p class="subtitle">Everyone gets a word. One player is the imposter.</p>
+
+        <div class="entry-form">
+          <label for="name-input">Your name</label>
+          <input id="name-input" maxlength="24" placeholder="Enter name" />
+
+          <div class="entry-actions">
+            <div class="action-block">
+              <p class="hint">Start a new room</p>
+              <button id="create-room-btn" class="primary"><i class="bi bi-plus-circle"></i> Create Lobby</button>
+            </div>
+            <div class="action-block">
+              <p class="hint">Join with room code</p>
+              <div class="join-row">
+                <input id="room-code-input" maxlength="6" placeholder="Room code" />
+                <button id="join-room-btn"><i class="bi bi-box-arrow-in-right"></i> Join</button>
+                <button id="open-scan-btn" class="ghost"><i class="bi bi-qr-code-scan"></i> Scan QR</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card room-card hidden" id="room-card">
+        <header class="room-header">
+          <div class="room-meta">
+            <h2 id="room-title">Room</h2>
+            <div class="identity-row">
+              <span id="self-name" class="self-name"></span>
+            </div>
+            <p class="subtitle" id="phase-label"></p>
+            <p class="round-timer hidden" id="round-timer">
+              <i class="bi bi-stopwatch"></i>
+              <span id="round-timer-value">00:00</span>
+            </p>
+          </div>
+          <div class="header-actions">
+            <button id="open-settings-btn" class="hidden"><i class="bi bi-sliders2"></i> Game Setup</button>
+            <button id="leave-btn" class="danger"><i class="bi bi-door-open"></i> Leave</button>
+          </div>
+        </header>
+
+        <div class="room-grid">
+          <div class="column">
+            <section class="panel collapsible collapsed" id="join-panel">
+              <div class="panel-head">
+                <h3><i class="bi bi-person-plus"></i> Invite & Join</h3>
+                <button
+                  id="toggle-qr-btn"
+                  class="ghost"
+                  aria-expanded="false"
+                  data-label-open="Show Join Details"
+                  data-label-close="Hide Join Details"
+                >
+                  Show Join Details
+                </button>
+              </div>
+              <div class="panel-content" id="qr-content">
+                <div class="qr-wrap" id="qr-wrap"></div>
+              </div>
+            </section>
+
+            <section class="panel" id="lobby-panel">
+              <h3><i class="bi bi-compass"></i> Round Status</h3>
+              <p class="hint" id="lobby-message">Waiting for the host to start a round.</p>
+            </section>
+
+            <section class="panel collapsible collapsed" id="secret-panel">
+              <div class="panel-head">
+                <h3><i class="bi bi-card-text"></i> Your Card</h3>
+                <button
+                  id="toggle-card-btn"
+                  class="ghost"
+                  aria-expanded="false"
+                  data-label-open="Show My Card"
+                  data-label-close="Hide My Card"
+                >
+                  Show My Card
+                </button>
+              </div>
+              <div class="panel-content" id="card-content">
+                <div id="secret-card" class="secret-card">
+                  <p id="secret-title">Waiting for round to start</p>
+                  <p id="secret-word"></p>
+                  <small>Hold to reveal</small>
+                </div>
+                <p class="hint" id="category-hint"></p>
+                <p class="hint" id="starter-hint"></p>
+              </div>
+            </section>
+
+            <section class="panel hidden" id="host-panel">
+              <h3><i class="bi bi-controller"></i> Round Controls</h3>
+              <div class="button-wrap">
+                <button id="start-round-btn" class="primary">Start Round</button>
+                <button id="start-voting-btn">Start Voting</button>
+                <button id="end-round-btn" class="danger">End Round</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="column">
+            <section class="panel" id="players-panel">
+              <div class="panel-head">
+                <h3><i class="bi bi-people"></i> Players</h3>
+              </div>
+              <div class="panel-scroll">
+                <ul id="players-list" class="players"></ul>
+              </div>
+            </section>
+
+            <section class="panel hidden" id="vote-panel">
+              <div class="panel-head">
+                <h3><i class="bi bi-check2-square"></i> Vote</h3>
+              </div>
+              <p class="hint">Choose who you think is the imposter.</p>
+              <div class="panel-scroll">
+                <ul id="vote-list" class="players"></ul>
+              </div>
+            </section>
+
+            <section class="panel hidden" id="results-panel">
+              <div class="panel-head">
+                <h3><i class="bi bi-bar-chart"></i> Round Results</h3>
+              </div>
+              <p class="results-imposter" id="results-imposter"></p>
+              <ul id="results-list" class="players results-list"></ul>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="modal hidden" id="rename-modal" role="dialog" aria-modal="true" aria-labelledby="rename-title">
+      <div class="modal-card rename-modal-card">
+        <div class="modal-header">
+          <h3 id="rename-title">Change Name</h3>
+          <button id="close-rename-btn">Close</button>
+        </div>
+        <p class="hint">Update how your name appears in the room.</p>
+        <div class="rename-form">
+          <input id="rename-input" maxlength="24" placeholder="New name" />
+          <div class="rename-actions">
+            <button id="rename-btn" class="primary">Save Name</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="modal hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card settings-modal-card">
+        <div class="modal-header">
+          <h3 id="settings-title"><i class="bi bi-sliders2"></i> Game Setup</h3>
+          <button id="close-settings-btn">Close</button>
+        </div>
+        <p class="hint">Manage round flow, hints, and category pool.</p>
+        <div id="host-settings"></div>
+      </div>
+    </section>
+
+    <section class="modal hidden" id="scan-modal" role="dialog" aria-modal="true" aria-labelledby="scan-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="scan-title">Scan Room QR</h3>
+          <button id="close-scan-btn">Close</button>
+        </div>
+        <p class="hint" id="scan-status">Allow camera access, then point at the QR code.</p>
+        <video id="scan-video" class="scan-video" autoplay muted playsinline></video>
+      </div>
+    </section>
+
+    <section class="modal hidden" id="ui-settings-modal" role="dialog" aria-modal="true" aria-labelledby="ui-settings-title">
+      <div class="modal-card ui-settings-card">
+        <div class="modal-header">
+          <h3 id="ui-settings-title"><i class="bi bi-palette"></i> Appearance</h3>
+          <button id="close-ui-settings-btn">Close</button>
+        </div>
+        <p class="hint">Pick your favorite theme. It only changes on your screen.</p>
+        <div class="ui-settings-form">
+          <label for="ui-theme-select">Theme</label>
+          <select id="ui-theme-select">
+            <option value="neon-arcade">Neon Arcade</option>
+            <option value="retro-poster">Retro Poster</option>
+            <option value="cyber-minimal">Cyber Minimal</option>
+            <option value="party-pop">Party Pop</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <button id="open-ui-settings-btn" class="ui-settings-fab" aria-label="Open appearance settings">
+      <i class="bi bi-gear"></i>
+    </button>
+
+    <section class="round-countdown hidden" id="round-countdown">
+      <p class="countdown-label" id="countdown-label">Round Starting</p>
+      <p class="countdown-number" id="countdown-number">3</p>
+      <p class="countdown-sub" id="countdown-sub">Get ready and check your card</p>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>
